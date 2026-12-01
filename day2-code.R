@@ -188,6 +188,394 @@ dat %>%
 
 
 
+# my notes for maisy's ggplot session
+
+data(iris)
+
+# Edgar Anderson's Iris Data
+# This famous (Fisher's or Anderson's) iris data set gives the measurements in centimeters of the variables sepal length and width and petal length and width, respectively, for 50 flowers from each of 3 species of iris. The species are Iris setosa, versicolor, and virginica.
+# 150 obs., of 5 variables
+
+# Fisher RA (1936). “The Use of Multiple Measurements in Taxonomic Problems.” Annals of Eugenics, 7(2), 179–188. doi:10.1111/j.1469-1809.1936.tb02137.x.
+# Anderson E (1935). “The Irises of the Gaspe Peninsula.” Bulletin of the American Iris Society, 59, 2–5.
+
+library(ggplot2)
+library(dplyr)
+
+summary(iris)
+
+iris |>
+  group_by(Species) |>
+  summarize(
+    n_flowers = n(),
+    sepal_length_avg = mean(Sepal.Length)
+  )
+
+# relationship between sepal length and petal length?
+plot(iris$Sepal.Length, iris$Petal.Length)
+
+# axes only!
+iris %>%
+  ggplot(
+    mapping = aes(x = Sepal.Length, y = Petal.Length)
+  )
+
+# add points for a scatterplot
+iris %>%
+  ggplot(
+    mapping = aes(x = Sepal.Length, y = Petal.Length)
+  ) +
+  geom_point(pch = 2)
+
+# 
+iris %>%
+  ggplot(
+    mapping = aes(x = Sepal.Length, y = Petal.Length)
+  ) +
+  geom_point(shape = "triangle", color = "pink")
+
+point_shapes <- tibble::tribble(
+  ~pch, ~shape_name,
+  0L, "square open",
+  1L, "circle open",
+  2L, "triangle open",
+  3L, "plus",
+  4L, "cross",
+  5L, "diamond open",
+  6L, "triangle down open",
+  7L, "square cross",
+  8L, "asterisk",
+  9L, "diamond plus",
+  10L, "circle plus",
+  11L, "star",
+  12L, "square plus",
+  13L, "circle cross",
+  14L, "square triangle",
+  15L, "square",
+  16L, "circle",
+  17L, "triangle",
+  18L, "diamond",
+  19L, "circle solid",
+  20L, "bullet",
+  21L, "circle filled",
+  22L, "square filled",
+  23L, "diamond filled",
+  24L, "triangle filled",
+  25L, "triangle down filled"
+)
+
+# shape can take pch codes!
+iris %>%
+  ggplot(
+    mapping = aes(x = Sepal.Length, y = Petal.Length)
+  ) +
+  geom_point(shape = 2, color = "red")
+
+iris %>%
+  ggplot(
+    mapping = aes(x = Sepal.Width, y = Petal.Width)
+  ) +
+  geom_point(shape = "circle", color = "turquoise4")
+
+iris %>%
+  filter(Species == "versicolor") %>%
+  ggplot(aes(x = Sepal.Length, y = Petal.Length)) +
+  geom_point(shape = "circle filled", fill = "red", color = "red4")
+
+iris %>%
+  filter(Species == "setosa") %>%
+  ggplot(aes(x = Sepal.Length, y = Petal.Length)) +
+  geom_point(shape = "circle filled", fill = "red", color = "red4")
+
+iris %>%
+  filter(Species == "virginica") %>%
+  ggplot(aes(x = Sepal.Length, y = Petal.Length)) +
+  geom_point(shape = "circle filled", fill = "red", color = "red4")
+
+iris %>%
+  mutate(wide_sepal = Sepal.Width > 3.1) %>%
+  ggplot(aes(x = Sepal.Length, y = Petal.Length)) +
+  geom_point(shape = "circle filled", fill = "#ffffff", color = "black") +
+  facet_wrap(~wide_sepal)
+
+# https://rstudio.github.io/cheatsheets/html/data-visualization.html
+
+iris %>%
+  mutate(wide_sepal = Sepal.Width > 3.1) %>%
+  ggplot(aes(x = Sepal.Length, y = Petal.Length)) +
+  geom_point(shape = "circle filled", fill = "#ffffff", color = "red") +
+  facet_wrap(~wide_sepal) +
+  theme_bw()
+
+
+iris %>%
+  ggplot(aes(x = Species, y = Petal.Length)) +
+  geom_boxplot() +
+  theme_bw()
+
+iris %>%
+  ggplot(aes(y = Species, x = Petal.Length)) +
+  geom_boxplot() +
+  theme_classic()
+
+iris %>%
+  ggplot() +
+  geom_boxplot(aes(y = Species, x = Petal.Length)) +
+  theme_classic()
+
+
+iris %>%
+  ggplot(aes(x = Sepal.Width)) +
+  geom_histogram(col = "black", fill = "gray") +
+  theme_classic()
+
+
+
+
+# aes is the only command which tells ggplot to look iside the data frame
+
+iris %>%
+  ggplot(aes(x = Sepal.Width)) +
+  geom_histogram(col = "black", fill = "gray") +
+  geom_vline(aes(xintercept = median(Sepal.Width))) +
+  theme_classic()
+
+
+# adding titles / labels
+
+iris %>%
+  ggplot(aes(x = Sepal.Width)) +
+  geom_histogram(col = "black", fill = "gray") +
+  geom_vline(aes(xintercept = median(Sepal.Width))) +
+  labs(
+    title = "Iris Sepal Width",
+    x = "Sepal Width",
+    y = "Count",
+  ) +
+  theme_classic()
+
+
+# can do scale_fill_manual and scale_color_manual to color the points
+
+iris %>%
+  ggplot(
+    mapping = aes(
+      x = Sepal.Width,
+      y = Sepal.Length
+    )
+  ) +
+  geom_point(
+    aes(fill = Species),
+    shape = "circle filled",
+  )  +
+  scale_fill_manual(
+    values = c(
+      "setosa" = "green",
+      "versicolor" = "blue",
+      "virginica" = "red"
+    )
+  ) +
+  labs(
+    title = "Iris Sepals",
+    x = "Sepal Width",
+    y = "Sepal Length",
+  ) + 
+  theme_bw()
+
+iris %>%
+  ggplot(
+    mapping = aes(
+      x = Sepal.Width,
+      y = Sepal.Length
+    )
+  ) +
+  geom_point(
+    aes(color = Species, fill = Species),
+    shape = "circle filled",
+  )  +
+  scale_color_manual(
+    values = c(
+      "setosa" = "black",
+      "versicolor" = "white",
+      "virginica" = "black"
+    )
+  ) +
+  scale_fill_manual(
+    values = c(
+      "setosa" = "green",
+      "versicolor" = "blue",
+      "virginica" = "red"
+    )
+  ) +
+  labs(
+    title = "Iris Sepals",
+    x = "Sepal Width",
+    y = "Sepal Length",
+  ) + 
+  theme_bw()
+
+
+iris %>%
+  ggplot(
+    mapping = aes(
+      x = Sepal.Width,
+      y = Sepal.Length
+    )
+  ) +
+  geom_point(
+    aes(color = Species, fill = Species),
+    shape = "circle filled",
+  )  +
+  scale_color_manual(
+    values = c(
+      "setosa" = "black",
+      "versicolor" = "white",
+      "virginica" = "black"
+    )
+  ) +
+  scale_fill_manual(
+    values = c(
+      "setosa" = "green",
+      "versicolor" = "blue",
+      "virginica" = "red"
+    )
+  ) +
+  labs(
+    title = "Iris Sepals",
+    x = "Sepal Width",
+    y = "Sepal Length",
+  ) + 
+  theme(
+    panel.background = element_rect(fill = "pink"),
+    panel.grid = element_line(color= "red")
+  )
+
+# saves the last plot plotted
+ggsave("ulgy_plot.png", height = 3.5, width = 5, units = "in")
+
+
+
+
+
+iris %>%
+  ggplot(
+    mapping = aes(
+      x = Sepal.Width,
+      y = Sepal.Length,
+      color = Species,
+      fill = Species
+    )
+  ) +
+  geom_smooth(
+    method = "lm",
+    formula = y ~ x,
+    se = TRUE,
+    alpha = 0.15
+  ) +
+  geom_point(
+    shape = "circle filled",
+  )  +
+  scale_color_manual(
+    values = c(
+      "setosa" = "gray50",
+      "versicolor" = "gray20",
+      "virginica" = "gray20"
+    )
+  ) +
+  scale_fill_manual(
+    values = c(
+      "setosa" = "green1",
+      "versicolor" = "blue4",
+      "virginica" = "red2"
+    )
+  ) +
+  labs(
+    title = "Iris Sepals",
+    x = "Sepal Width",
+    y = "Sepal Length",
+  ) + 
+  theme_bw()
+
+
+# modfying the legend position?
+
+iris %>%
+  ggplot(
+    mapping = aes(
+      x = Sepal.Width,
+      y = Sepal.Length,
+      color = Species,
+      fill = Species
+    )
+  ) +
+  geom_smooth(
+    method = "lm",
+    formula = y ~ x,
+    se = TRUE,
+    alpha = 0.15
+  ) +
+  geom_point(
+    shape = "circle filled",
+  )  +
+  scale_color_manual(
+    values = c(
+      "setosa" = "gray50",
+      "versicolor" = "gray20",
+      "virginica" = "gray20"
+    )
+  ) +
+  scale_fill_manual(
+    values = c(
+      "setosa" = "green1",
+      "versicolor" = "blue4",
+      "virginica" = "red2"
+    )
+  ) +
+  labs(
+    title = "Iris Sepals",
+    x = "Sepal Width",
+    y = "Sepal Length",
+  ) + 
+  theme_bw() +
+  theme(
+    legend.position = "top"
+  )
+
+
+# adding viridis?
+
+iris %>%
+  ggplot(
+    mapping = aes(
+      x = Sepal.Width,
+      y = Sepal.Length,
+      color = Species,
+      fill = Species
+    )
+  ) +
+  geom_smooth(
+    method = "lm",
+    formula = y ~ x,
+    se = TRUE,
+    alpha = 0.15
+  ) +
+  geom_point(
+    shape = "circle filled",
+  )  +
+  scale_color_viridis_d(option = "magma", begin = 0.4, end = 0.7) +
+  scale_fill_viridis_d(option = "magma", begin = 0.4, end = 0.7) +
+  labs(
+    title = "Iris Sepals",
+    x = "Sepal Width",
+    y = "Sepal Length",
+  ) + 
+  theme_bw() +
+  theme(
+    legend.position = "top"
+  )
+
+
+
 
 
 
