@@ -186,6 +186,108 @@ dat %>%
   select(year, n_countries, avg_life_exp)
 
 
+# maisy hallam's ggplot2 code:
+
+data(iris) # load in the iris data
+
+View(iris) # take a look at it
+
+library(ggplot2) # load ggplot
+# install.packages('ggplot2')
+
+library(dplyr) # load dplyr
+
+summary(iris) # take a look at a summary of the iris data, inc. range, mean, quartiles...
+
+#HYPOTHESIS: The sepal length of flowers will increase as their petal length increases
+
+# we can make a basic plot to show this for all flower species:
+
+iris %>% ggplot(
+  mapping = aes(x = Sepal.Width, y = Petal.Width)
+) +
+  geom_point(shape = 'triangle', colour = 'turquoise4')
+
+
+# or we could filter our dataset to look at one flower species at a time:
+
+iris %>% filter(Species == 'versicolor') -> versicolor_only
+
+versicolor_only %>% ggplot(
+  mapping = aes(x = Sepal.Length, y = Petal.Length)
+) +
+  geom_point(shape = 'triangle', colour = 'turquoise4')
+
+
+# or we could use facet wrap to make a plot with three panels, one for each species:
+
+iris %>% ggplot(
+  mapping = aes(x = Sepal.Width, y = Petal.Width)
+) +
+  geom_point(shape = 'triangle', colour = 'turquoise4') +
+  facet_wrap('Species')
+
+# we could also make a new variable to facet, using the mutate() function from dplyr
+iris %>% mutate(
+  big_sepal = Sepal.Width > 3.1,
+  small_sepal = Sepal.Width < 3.0
+) %>%
+  ggplot(
+  mapping = aes(x = Sepal.Length, y = Petal.Length)
+) +
+  geom_point(shape = 'triangle', colour = 'turquoise4') +
+  facet_wrap('big_sepal')
+
+#https://rstudio.github.io/cheatsheets/data-visualization.pdf # list of all the geoms
+
+# HYPOTHESIS: Petal.Widths are larger in some Species than others
+
+# we can make a boxplot using geom_boxplot()
+iris %>% ggplot(
+  mapping = aes(x = Species, y = Petal.Width)) +
+    geom_boxplot()
+
+# I want to look at the distribution of Sepal Widths
+# the geom for a histogram is geom_histogram()
+# histograms only need an x axis specified
+
+iris %>% mutate(
+  mean_sepal_width = mean(Sepal.Width)
+) %>%
+  ggplot() +
+  geom_histogram(mapping = aes(x = Sepal.Width)) +
+  geom_vline(aes(xintercept = mean_sepal_width), 
+             colour = 'red', linetype = 'dashed')
+
+
+iris %>%
+  ggplot(
+    mapping = aes(x = Sepal.Length, y = Petal.Length)
+  ) +
+  geom_point(aes(colour = Species, fill = Species), shape = 'circle filled') +
+  # scale_fill_manual(values = c('pink', 'red','yellow')) + 
+  scale_colour_manual(aesthetics = c('colour', 'fill'), values = c('violet','pink','orange')) +
+  labs(title = 'Iris sepal length compared to petal length',
+       x = 'Length of petal (cm)',
+       y = 'Length of sepal (cm)') +
+  facet_wrap('Species') +
+  theme_bw() + 
+  theme(plot.title = element_text(colour = 'red'),
+        axis.title = element_text(size = 20, colour = 'blue'),
+        axis.text = element_text(angle = 45),
+        legend.position = 'top',
+        panel.background = element_rect(fill ='pink'),
+        panel.grid = element_line(colour = 'red')
+        ) <- ugly_plot
+
+# to save a plot: ggsave(filename,variable name)
+ggsave('ugly_plot.png',ugly_plot)
+
+
+https://ggplot2.tidyverse.org/reference/ggtheme.html # all the themes
+
+
+
 
 
 # my notes for maisy's ggplot session
