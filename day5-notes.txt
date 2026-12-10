@@ -1,0 +1,189 @@
+# Commands to navigate the file system
+
+pwd
+ls
+cd Desktop
+cd .
+cd ..
+cd Desktop
+cd ~
+cd Desktop
+
+# Check setup (windows need to install nano, check slides)
+
+git --version
+nano
+
+# Configuration settings (only need to set these once)
+
+git config --global user.name “<name>”
+git config --global user.email <email>
+git config --global core.editor “nano”
+git config --global core.autocrlf input 	# for mac/linux
+git config --global core.autocrlf true		# for windows
+git config --list
+
+# Get information about a command
+
+git <command> -h
+git <command> --help
+
+# Create folder
+
+pwd
+mkdir <folder_name>
+cd <folder_name>
+
+# Create git repo
+
+pwd
+git init
+
+# Check repo 
+ls -a		#list hidden files (.git is a hidden file)
+git status
+
+# Add to staging area and commit
+
+git status
+git add day1-code.R
+git status
+git commit -m "Add day1 file"
+
+# Check git history
+
+git log
+git log --oneline
+git log day1-code.R
+
+# Exercise: add to staging area and commit
+
+git status
+git add day2-code.R
+git status
+git commit -m "Add day 2 code"
+git status
+git log
+git log --oneline
+
+# Exercise (optional, not really necessary): move files via terminal + add to staging area and commit
+
+cd ..
+ls
+mv day3-code.R Workshop_Material
+cd Workshop_Material
+ls
+git status
+git add day3-code.R
+git status
+git commit -m "Add day 3 code"
+git status
+git log
+
+# Create new empty file with command line
+
+touch notes.txt				# for mac/linux
+New-Item notes.txt -ItemType File 	# for windows
+ls
+
+# Create .gitignore file
+
+touch .gitignore
+ls
+ls -a
+nano .gitignore			# open file in text editor to edit file
+less .gitignore			# visualise content file in terminal
+git status
+git add *
+git status
+git add .gitignore
+git status
+git commit -m "Add gitignore and notes file"
+git log	
+
+# Extra git commands
+
+nano notes.txt		# open file in text editor and modify it
+git status
+git diff
+git add notes.txt
+git status
+git diff --staged
+git diff --staged notes.txt
+git status
+git commit -m "Add commands in notes"
+git log
+git blame notes.txt
+
+#Branches
+
+git branch
+git branch new_feature
+git branch
+git checkout new_feature
+git branch
+nano notes.txt			# Modify notes
+less notes.txt
+git status
+git add notes.txt
+git status
+git commit -m "Add branch command"
+git log
+git branch
+git checkout main
+git log				# No changes of notes
+git branch
+git merge new_feature
+git log
+
+# GitHub SSH authentication keys (First check in Github account website whether there is an existing SSH key)
+
+# Check for existing SSH keys.
+
+ls -al ~/.ssh 		# If error, no keys
+
+# Generate new SSH key
+
+ssh-keygen -t ed25519 -C "your_email@example.com"   
+
+# Add new SSH key
+pbcopy < ~/.ssh/id_ed25519.pub
+
+(If pbcopy isn't working, you can locate the hidden .ssh folder, open the file in your favorite text editor, and copy it to your clipboard.)
+
+In the GitHub account, in profile picture —> settings —> SSH keys and GPG keys -> New SSH key
+Title: "Personal laptop"
+Key type: Authentication Key
+Key (paste) 
+Add SSH key
+
+# Test connection in terminal
+ssh -T git@github.com
+[yes]
+
+# Connect remote/online Github repo to local repo
+
+git remote add origin git@github.com:MA-Ramirez/Workshop_SoftwareCarpentry_26.git (choose SSH! not https)
+git branch -M main
+git push -u origin main
+
+# Check remote repo connection
+git remote -v
+
+# Resulting GitHub repo
+https://github.com/MA-Ramirez/Workshop_SoftwareCarpentry_26.git
+
+# Update online repo with changes from local repo
+
+git push
+
+# Update local repo with changes from online repo
+
+git pull
+
+# Copy a online repo into your computer
+
+git clone <https/ssh of repo>
+
+(To collaborate online first fork, then clone your fork to local computer. Make changes, commit to fork, then online appears option for pull request)
+ 
